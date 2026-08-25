@@ -1,0 +1,203 @@
+{
+  "name": "AI Image Generator Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        464
+      ],
+      "id": "4b5dff82-42e0-4349-921e-22b6a0a2081a",
+      "name": "Telegram Trigger1",
+      "webhookId": "615e98c7-7ae7-4a00-877b-f8029c9646ae",
+      "credentials": {
+        "telegramApi": {
+          "id": "EuJQjcP69TcZcFUy",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Create a professional LinkedIn post about:\n{{ $json.message.text }}\n\nInclude:\n- Hook\n- Main Content\n- CTA\n- 5 Hashtags"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        464
+      ],
+      "id": "eb437811-a2b0-482a-9f05-cc3c7f500b2c",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Sp4zKXxQlvVpb9PP",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-image-1-mini"
+        },
+        "prompt": "=Create a modern social media post about:\n\n{{ $('Telegram Trigger1').item.json.message.text }}\n\nDesign Style:\n- Premium and modern\n- Clean layout\n- Professional typography\n- Eye-catching composition\n- Trending 2026 social media design\n- Minimalist aesthetic\n- High-quality visuals\n- Corporate and creative\n- Gradient effects\n- Soft shadows\n- Modern UI elements\n- Professional color palette\n- Instagram and LinkedIn ready\n- 1:1 square format\n- Ultra HD quality\n- No watermark",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        464
+      ],
+      "id": "9035de88-13ee-4bfb-a4bd-dd40bb5706d8",
+      "name": "Generate an image1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Sp4zKXxQlvVpb9PP",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        400
+      ],
+      "id": "42ab3faf-9976-4c1b-8875-c05d4601e8a0",
+      "name": "Send a photo message1",
+      "webhookId": "9eb7024b-e219-47a0-97bc-9684a836dd9c",
+      "credentials": {
+        "telegramApi": {
+          "id": "EuJQjcP69TcZcFUy",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "data",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1216,
+        656
+      ],
+      "id": "66ce36b0-1271-4f88-928a-597854be91f8",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "7FH9xMorqM8ejGnB",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Generate an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image1": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "cf3d8ebc-724f-4cf3-8776-76b16660ff3b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "87d4ac13c6fd4cc628c6f4a9844b140f57b6c6a41155ecdf03ddf13c773ab1b9"
+  },
+  "nodeGroups": [],
+  "id": "AJGBh9mfFk2BoqSe",
+  "tags": []
+}
